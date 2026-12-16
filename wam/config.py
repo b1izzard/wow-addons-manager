@@ -15,7 +15,7 @@ SOURCES = ("curseforge", "github")
 DEFAULTS: dict[str, Any] = {
     "wow_path": None,          # WoW root, a _flavor_ folder, Interface or Interface\AddOns
     "flavor": "retail",        # which _flavor_ folder below the WoW root to manage
-    "game_version": None,      # expansion override (retail, vanilla, tbc, wrath, cata, mists); None = auto
+    "game_version": None,      # expansion override (retail, vanilla, tbc, wrath, cata, mists, forever); None = auto
     "channel": "stable",       # stable / beta / alpha releases
     "prefer_source": "curseforge",
     "keep_backups": False,

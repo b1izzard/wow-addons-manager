@@ -1,11 +1,14 @@
 @echo off
 rem Builds a standalone dist\wam.exe that runs without Python installed, then
 rem adds the dist folder to your user PATH so "wam" works in new terminals.
-rem Requires Python 3.9+ on the build machine.
+rem Requires Python 3.9+ on the build machine. Uses the py launcher, or
+rem python if py is not installed.
 setlocal
 cd /d "%~dp0"
-python -m pip install --upgrade pyinstaller || exit /b 1
-python -m PyInstaller --noconfirm --onefile --console --name wam wam_launcher.py || exit /b 1
+set "PY=python"
+where py >nul 2>nul && set "PY=py"
+%PY% -m pip install --upgrade pyinstaller || exit /b 1
+%PY% -m PyInstaller --noconfirm --onefile --console --name wam wam_launcher.py || exit /b 1
 echo.
 echo Built %~dp0dist\wam.exe
 echo.

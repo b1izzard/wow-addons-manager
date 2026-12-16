@@ -15,6 +15,7 @@ def test_expansion_for_interface():
     assert expansion_for_interface(50500).key == "mists"
     assert expansion_for_interface(110200).key == "retail"
     assert expansion_for_interface(120000).key == "retail"
+    assert expansion_for_interface(16001).key == "forever"
 
 
 def test_manifest_by_flavor_and_interface_prefers_lib_build():
@@ -42,6 +43,13 @@ def test_pick_by_name():
     # one generic zip with TOCs for all clients works everywhere
     assert pick_by_name(assets("A-1.0.zip"), E["cata"])["name"] == "A-1.0.zip"
     assert pick_by_name(assets("notes.txt"), E["retail"]) is None
+    # Forever: its own zip first, then a generic one; never a Classic or Retail build
+    files = assets("A-1.0.zip", "A-1.0-classic.zip", "A-1.0-forever.zip")
+    assert pick_by_name(files, E["forever"])["name"] == "A-1.0-forever.zip"
+    assert pick_by_name(files, E["vanilla"])["name"] == "A-1.0-classic.zip"
+    assert pick_by_name(files, E["retail"])["name"] == "A-1.0.zip"
+    assert pick_by_name(assets("A-1.0-classic.zip", "A-1.0.zip"), E["forever"])["name"] == "A-1.0.zip"
+    assert pick_by_name(assets("A-1.0-classic.zip", "A-1.0-mainline.zip"), E["forever"]) is None
 
 
 def test_latest_file_index_respects_type_and_channel():
@@ -63,3 +71,6 @@ def test_version_type_names():
     assert _version_type_matches("WoW Burning Crusade Classic", "tbc")
     assert _version_type_matches("WoW Mists of Pandaria Classic", "mists")
     assert _version_type_matches("WoW Cataclysm Classic", "cata")
+    assert _version_type_matches("WoW Forever", "forever")
+    assert not _version_type_matches("WoW Classic Forever", "vanilla")
+    assert not _version_type_matches("WoW Titan Reforged Classic", "vanilla")

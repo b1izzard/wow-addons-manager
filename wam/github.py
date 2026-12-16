@@ -21,6 +21,7 @@ _FLAVOR_TOKENS = {
     "wrath": {"wrath", "wotlk", "wotlkc"},
     "cata": {"cata", "cataclysm"},
     "mists": {"mists", "mop", "pandaria"},
+    "forever": {"forever", "camelot"},
 }
 _ALL_FLAVOR_TOKENS = set().union(*_FLAVOR_TOKENS.values())
 
@@ -114,7 +115,7 @@ def _manifest_matches(metadata: Any, exp: Expansion) -> bool:
             continue
         flavor = str(entry.get("flavor") or "").lower()
         if flavor:
-            # Trust the flavor name: other clients (e.g. "titan", "forever") reuse
+            # Trust the flavor name: other clients (e.g. "titan") reuse
             # interface numbers of the classic expansions.
             if flavor in exp.packager_flavors:
                 return True
@@ -155,7 +156,8 @@ def _asset_score(name: str, exp: Expansion) -> int:
     elif tokens & (_ALL_FLAVOR_TOKENS - own):
         score = 100  # built for another client
     elif "classic" in tokens:
-        score = 100 if exp.key == "retail" else 1
+        # Forever belongs to the modern client family, not to Classic.
+        score = 100 if exp.key in ("retail", "forever") else 1
     else:
         score = 2  # generic build (often contains TOCs for every client)
     if "nolib" in tokens:

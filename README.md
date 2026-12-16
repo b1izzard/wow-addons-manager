@@ -59,11 +59,11 @@ you.
 
 ### Standalone `wam.exe` (no Python needed on the target PC)
 
-On a Windows machine that has Python, run `build_exe.bat`. The `python` command
-must work in the terminal, which is what the "Add python.exe to PATH" installer
-option does. The script installs PyInstaller, builds `dist\wam.exe` and adds the
-`dist` folder to your user PATH (no admin rights needed). Open a new terminal
-afterwards and run `wam --help`.
+On a Windows machine that has Python, run `build_exe.bat`. It uses the `py`
+launcher that comes with Python, or `python` if `py` is not installed. The
+script installs PyInstaller, builds `dist\wam.exe` and adds the `dist` folder to
+your user PATH (no admin rights needed). Open a new terminal afterwards and run
+`wam --help`.
 
 - Running it again rebuilds the exe. The PATH entry is not added twice.
 - If you move or delete this folder, remove the old `dist` entry from PATH in
@@ -84,8 +84,8 @@ wam config --wow-path "C:\Program Files (x86)\World of Warcraft" --curseforge-ke
   client folder such as `_retail_` or `_classic_era_`, or the `Interface\AddOns`
   folder.
 - **Flavor**: retail is the default. To manage another client, use
-  `wam config --flavor classic_era` (or `classic`, `anniversary`, `ptr`, ...),
-  or pass `--flavor` with a single command.
+  `wam config --flavor classic_era` (or `classic`, `anniversary`, `forever`,
+  `ptr`, ...), or pass `--flavor` with a single command.
 - **CurseForge API key**: sign in at <https://console.curseforge.com/> and create
   an API key. Without a key, wam can only check and install GitHub-hosted addons.
   In PowerShell, put the key in *single* quotes because it usually contains `$`:
@@ -174,11 +174,13 @@ knows one. Otherwise it prints the page to download the addon from by hand.
 - **GitHub**: the latest release (pre-releases too for beta/alpha). If the
   release has a `release.json` (written by the BigWigs packager, used by most
   GitHub-hosted addons), wam uses it to pick the zip for your client. Otherwise
-  it goes by the zip names (`-classic`, `-bcc`, `-wrath`, `-cata`, `-mists`, ...).
+  it goes by the zip names (`-classic`, `-bcc`, `-wrath`, `-cata`, `-mists`,
+  `-forever`, ...).
 
-The game version is read from the client (`.build.info`). You can override it
-with `wam config --game-version mists` (or `retail`, `vanilla`, `tbc`, `wrath`,
-`cata`).
+The game version is read from the client (`.build.info`). WoW Forever
+(`_forever_`) is recognized by its folder, because its version number looks like
+Classic Era's. You can override it with `wam config --game-version mists` (or
+`retail`, `vanilla`, `tbc`, `wrath`, `cata`, `forever`).
 
 ## Safety
 

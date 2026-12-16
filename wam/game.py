@@ -14,7 +14,7 @@ from .errors import ConfigError
 class Expansion:
     key: str
     name: str
-    major: int | None                 # first number of the client version; None = retail
+    major: int | None                 # first number of the client version; None = not detected by it
     cf_type_id: int                   # CurseForge gameVersionTypeId (fallback if lookup fails)
     toc_suffixes: tuple[str, ...]     # client specific TOC files, e.g. MyAddon_Mainline.toc
     packager_flavors: tuple[str, ...] # flavor names used in BigWigs packager release.json
@@ -27,6 +27,9 @@ EXPANSIONS = (
     Expansion("wrath", "Wrath of the Lich King Classic", 3, 73713, ("Wrath", "WOTLKC", "Classic"), ("wrath", "wotlkc")),
     Expansion("cata", "Cataclysm Classic", 4, 77522, ("Cata", "Classic"), ("cata",)),
     Expansion("mists", "Mists of Pandaria Classic", 5, 79434, ("Mists", "Classic"), ("mists", "mop")),
+    # WoW Forever (code name Camelot). IDs and names as used by the BigWigs packager:
+    # interface 16xxx, TOC suffix _Camelot, and it also reads _Mainline TOCs.
+    Expansion("forever", "WoW Forever", None, 88568, ("Camelot", "Mainline"), ("forever", "camelot")),
 )
 EXPANSION_BY_KEY = {e.key: e for e in EXPANSIONS}
 RETAIL = EXPANSION_BY_KEY["retail"]
@@ -43,6 +46,7 @@ FLAVOR_DIRS = {
     "classic_era": "_classic_era_",
     "classic_era_ptr": "_classic_era_ptr_",
     "anniversary": "_anniversary_",
+    "forever": "_forever_",
 }
 # Used when the client version cannot be read from .build.info.
 DEFAULT_EXPANSION = {
@@ -51,6 +55,9 @@ DEFAULT_EXPANSION = {
     "classic_era": "vanilla", "classic_era_ptr": "vanilla",
     "anniversary": "tbc",
 }
+# Clients that always run one game type. Their version number cannot be used:
+# Forever's interface is 16xxx, so its client version starts with 1 like Classic Era.
+FIXED_EXPANSION = {"forever": "forever"}
 # Battle.net product codes as they appear in .build.info.
 PRODUCTS = {
     "retail": "wow", "ptr": "wowt", "xptr": "wowxptr", "beta": "wow_beta",
@@ -68,8 +75,11 @@ def expansion_for_major(major: int) -> Expansion:
 
 
 def expansion_for_interface(interface: int) -> Expansion:
-    """11507 -> Classic Era, 50500 -> MoP Classic, 110200 -> Retail, ..."""
-    return expansion_for_major(int(interface) // 10000)
+    """11507 -> Classic Era, 16001 -> Forever, 50500 -> MoP Classic, 110200 -> Retail, ..."""
+    interface = int(interface)
+    if 16000 <= interface < 20000:
+        return EXPANSION_BY_KEY["forever"]
+    return expansion_for_major(interface // 10000)
 
 
 @dataclass
@@ -130,6 +140,8 @@ def resolve_install(wow_path: str | None, flavor: str | None, game_version: str 
         if exp is None:
             raise ConfigError(f"unknown game version '{game_version}' (choose from: {', '.join(EXPANSION_BY_KEY)})")
         source = "config"
+    elif flavor in FIXED_EXPANSION:
+        exp, source = EXPANSION_BY_KEY[FIXED_EXPANSION[flavor]], "client folder"
     else:
         major = detect_client_major(root, flavor_dir, flavor)
         if major is not None:

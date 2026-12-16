@@ -24,8 +24,12 @@ _VERSION_TYPE_WORDS = {
     "wrath": ("wrath", "lich king"),
     "cata": ("cataclysm",),
     "mists": ("pandaria", "mists"),
+    "forever": ("forever", "camelot"),
 }
-_NOT_VANILLA = ("burning", "crusade", "tbc", "bcc", "wrath", "lich", "cata", "pandaria", "mists")
+_NOT_VANILLA = (
+    "burning", "crusade", "tbc", "bcc", "wrath", "lich", "cata", "pandaria", "mists", "forever", "camelot",
+    "titan",
+)
 
 
 def _version_type_matches(name: str, key: str) -> bool:
