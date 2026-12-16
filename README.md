@@ -25,13 +25,53 @@ It uses only the Python standard library, so there is nothing else to install.
    py -m pip install .
    ```
 
-   This puts a `wam` command on your PATH. You can also run the tool without
-   installing it: `py -m wam ...` from this folder.
+   This installs a `wam.exe` command into Python's `Scripts` folder.
+3. Open a **new** terminal and run `wam --help`. If you get "wam is not
+   recognized", that `Scripts` folder is not on your PATH: see below.
+
+You can always type `py -m wam ...` instead of `wam ...`. That works from any
+folder after step 2, and from this folder even without installing.
+
+### If `wam` is not recognized
+
+pip prints a warning naming the folder it put `wam.exe` in, for example:
+
+```
+WARNING: The script wam.exe is installed in 'C:\Users\you\AppData\Roaming\Python\Python312\Scripts' which is not on PATH.
+```
+
+To see it again, run `py -m pip install --force-reinstall --no-deps .`. The
+folder is usually one of these:
+
+- `%APPDATA%\Python\Python3XX\Scripts` (pip uses this when it cannot write to
+  Python's own folder, for example when Python is under Program Files)
+- `%LOCALAPPDATA%\Programs\Python\Python3XX\Scripts`
+- `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python.3.XX_...\LocalCache\local-packages\Python3XX\Scripts`
+  (Python from the Microsoft Store)
+
+To add it to PATH, open Start, search for **"Edit environment variables for
+your account"**, select **Path** and click **Edit**, then **New**. Paste the
+folder and click **OK**. Then open a new terminal, because terminals that were
+already open keep the old PATH.
+
+Or use the standalone `wam.exe` below: its build script adds it to PATH for
+you.
 
 ### Standalone `wam.exe` (no Python needed on the target PC)
 
-On a Windows machine that has Python, run `build_exe.bat`. It installs
-PyInstaller and builds `dist\wam.exe`, which you can copy anywhere.
+On a Windows machine that has Python, run `build_exe.bat`. The `python` command
+must work in the terminal, which is what the "Add python.exe to PATH" installer
+option does. The script installs PyInstaller, builds `dist\wam.exe` and adds the
+`dist` folder to your user PATH (no admin rights needed). Open a new terminal
+afterwards and run `wam --help`.
+
+- Running it again rebuilds the exe. The PATH entry is not added twice.
+- If you move or delete this folder, remove the old `dist` entry from PATH in
+  the same "Edit environment variables for your account" window.
+- To use `wam.exe` on another PC, copy it there. It runs from any folder. To
+  type just `wam`, put it in a folder that is on that PC's PATH.
+- If you also installed with pip and both folders are on PATH, the one listed
+  first in PATH is used.
 
 ## Setup
 
